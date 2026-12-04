@@ -12,8 +12,6 @@ interface PromptInputProps {
   rows?: number;
   selectLabel?: string;
   isLoading?: boolean;
-  value?: string;
-  onChange?: (value: string) => void;
 }
 
 const PromptInput: React.FC<PromptInputProps> = ({
@@ -23,16 +21,9 @@ const PromptInput: React.FC<PromptInputProps> = ({
   buttonText = 'Submit',
   rows = 4,
   selectLabel = 'Select example prompt',
-  isLoading = false,
-  value,
-  onChange
+  isLoading = false
 }) => {
-  const [localPrompt, setLocalPrompt] = useState('');
-  const prompt = value ?? localPrompt;
-  const setPrompt = (next: string) => {
-    setLocalPrompt(next);
-    onChange?.(next);
-  };
+  const [prompt, setPrompt] = useState('');
 
   const handleSelectChange = (value: string) => {
     // Find the selected demo prompt
@@ -51,9 +42,7 @@ const PromptInput: React.FC<PromptInputProps> = ({
   return (
     <div className="space-y-4">
       <Textarea
-        aria-label="Analysis prompt"
         value={prompt}
-        disabled={isLoading}
         onChange={(e) => setPrompt(e.target.value)}
         placeholder={placeholder}
         rows={rows}
@@ -63,7 +52,7 @@ const PromptInput: React.FC<PromptInputProps> = ({
       <div className="flex flex-col sm:flex-row gap-4">
         <div className="flex-1">
           {demoPrompts.length > 0 && (
-            <Select disabled={isLoading} onValueChange={handleSelectChange}>
+            <Select onValueChange={handleSelectChange}>
               <SelectTrigger>
                 <SelectValue placeholder={selectLabel} />
               </SelectTrigger>

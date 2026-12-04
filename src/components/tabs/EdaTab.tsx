@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import AnalysisOutput from '../AnalysisOutput';
+import CodeBlock from '../CodeBlock';
 import apiService from '@/lib/apiService';
 import { executeRCode } from '@/lib/webr';
 import { Loader2 } from 'lucide-react';
@@ -509,7 +509,12 @@ if (ncol(num_df) > 1) {
                         <Button onClick={() => handleRetry('basic')}>Retry Analysis</Button>
                       </div>
                     ) : (
-                      <AnalysisOutput output={basicAnalysis.output} />
+                      <CodeBlock 
+                        code={basicAnalysis.output} 
+                        language="r" 
+                        title="Basic Analysis Results"
+                        showCopy={true}
+                      />
                     )}
                   </CardContent>
                 </Card>
@@ -535,8 +540,13 @@ if (ncol(num_df) > 1) {
                         <Button onClick={() => handleRetry('summary')}>Retry Analysis</Button>
                       </div>
                     ) : (
-                      <div className="mt-4 min-w-0">
-                        <AnalysisOutput output={detailedSummary.output} />
+                      <div className="mt-4 border rounded p-4 bg-gray-50">
+                        <CodeBlock 
+                          code={detailedSummary.output} 
+                          language="r" 
+                          title="Detailed Summary Results"
+                          showCopy={true}
+                        />
                       </div>
                     )}
                   </CardContent>
@@ -569,8 +579,13 @@ if (ncol(num_df) > 1) {
                         <Button onClick={() => handleRetry('table1')}>Retry Analysis</Button>
                       </div>
                     ) : (
-                      <div className="mt-4 min-w-0">
-                        <AnalysisOutput output={tableOne.output} />
+                      <div className="mt-4 border rounded p-4 bg-gray-50">
+                        <CodeBlock 
+                          code={tableOne.output} 
+                          language="r" 
+                          title="Table One Results"
+                          showCopy={true}
+                        />
                       </div>
                     )}
                   </CardContent>

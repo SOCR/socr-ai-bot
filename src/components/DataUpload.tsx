@@ -1,21 +1,18 @@
 
-import React, { useRef, useState } from 'react';
+import React, { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { useToast } from '@/components/ui/use-toast';
 import { Upload, X, FileText } from 'lucide-react';
-import { readDataFile, UploadedDataset } from '@/lib/dataUpload';
 
 interface DataUploadProps {
-  onDataUploaded: (data: UploadedDataset | null) => void;
+  onDataUploaded: (data: any) => void;
 }
 
 const DataUpload: React.FC<DataUploadProps> = ({ onDataUploaded }) => {
   const { toast } = useToast();
   const [dragActive, setDragActive] = useState(false);
   const [file, setFile] = useState<File | null>(null);
-  const [loading, setLoading] = useState(false);
-  const uploadInProgress = useRef(false);
 
   const handleDrag = (e: React.DragEvent<HTMLDivElement>) => {
     e.preventDefault();
@@ -42,36 +39,42 @@ const DataUpload: React.FC<DataUploadProps> = ({ onDataUploaded }) => {
     if (e.target.files && e.target.files[0]) {
       handleFile(e.target.files[0]);
     }
-    e.target.value = '';
   };
 
-  const handleFile = async (file: File) => {
-    if (uploadInProgress.current) return;
-    uploadInProgress.current = true;
-    setLoading(true);
-    try {
-      const data = await readDataFile(file);
-      onDataUploaded(data);
-      setFile(file);
+  const handleFile = (file: File) => {
+    // Check if it's a CSV or other accepted format
+    if (!file.name.endsWith('.csv') && !file.name.endsWith('.tsv') && !file.name.endsWith('.xlsx')) {
       toast({
-        title: 'File loaded',
-        description: `${file.name}: ${data.rows.toLocaleString()} rows and ${data.columns.toLocaleString()} columns.`
+        title: "Unsupported file format",
+        description: "Please upload a CSV, TSV, or Excel file",
+        variant: "destructive"
       });
-    } catch (error) {
-      toast({
-        title: 'Could not load file',
-        description: error instanceof Error ? error.message : 'Please try uploading the file again.',
-        variant: 'destructive'
-      });
-    } finally {
-      uploadInProgress.current = false;
-      setLoading(false);
+      return;
     }
+    
+    setFile(file);
+    
+    // In a real implementation, we would parse the CSV file here
+    // For now, just simulate uploading data
+    toast({
+      title: "File uploaded",
+      description: `${file.name} has been uploaded successfully.`
+    });
+    
+    // Simulated data for demonstration
+    const mockData = {
+      name: file.name,
+      rows: 200,
+      columns: 15,
+      // We would actually parse the CSV here in a real implementation
+      data: []
+    };
+    
+    onDataUploaded(mockData);
   };
 
   const removeFile = () => {
     setFile(null);
-    onDataUploaded(null);
   };
 
   return (
@@ -92,22 +95,20 @@ const DataUpload: React.FC<DataUploadProps> = ({ onDataUploaded }) => {
               Drag and drop your data file here, or click to select
             </p>
             <p className="mt-1 text-xs text-gray-500">
-              Supports CSV and TSV files (max 10MB). Export Excel files as CSV first.
+              Supports CSV, TSV, and Excel files (max 10MB)
             </p>
             <Button 
               variant="outline" 
               className="mt-4"
-              disabled={loading}
               onClick={() => document.getElementById('file-upload')?.click()}
             >
-              {loading ? 'Loading data…' : 'Select File'}
+              Select File
             </Button>
             <input
               id="file-upload"
               type="file"
               className="hidden"
-              accept=".csv,.tsv"
-              disabled={loading}
+              accept=".csv,.tsv,.xlsx"
               onChange={handleFileChange}
             />
           </div>

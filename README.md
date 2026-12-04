@@ -53,12 +53,11 @@ The app (`src/pages/Index.tsx`) renders a top-level `Navbar` and switches betwee
    - *Ask*: free-form Q&A with the selected LLM about statistics/data science
    - *Report*: assembles the R code chunks generated across the other sub-tabs into a downloadable
      report
-2. **Synth** (`SynthTab`) — a *Cohort builder* for reproducible fictional datasets, plus *Text* and *Image*
-   sub-tabs for generation via the configured GenAI provider
+2. **Synth** (`SynthTab`) — *Text* and *Image* sub-tabs for generating synthetic text and images
+   via the configured GenAI provider
 3. **Synthetic Brain Data Generator** (`BrainGenTab`) — links out to the standalone
    [SOCR Brain Generator](https://socr.umich.edu/HTML5/BrainGen/) app
-4. **Data** (`DataTab`) — data quality overview and an explorer with literal text search, sortable
-   columns, combined column filters, column visibility, adjustable pagination, and CSV export
+4. **Data** (`DataTab`) — searchable, paginated table view of the currently selected/uploaded dataset
 5. **About** (`AboutTab`) — project background, FAQ, and version/update log
 
 Shared UI (data upload, dataset selector, prompt input, code block viewer, accordion results,
@@ -117,55 +116,6 @@ npm run lint        # run ESLint
 2. Open **Settings** and add your OpenAI and/or Google Gemini API key if you want to use the
    Generate, Ask, or Synth features (EDA/Data/Report work without a key once a dataset is loaded)
 3. Run through the interactive hands-on tutorial (`?` Help button in the top-right of the navbar)
-
-## Data explorer
-
-After loading a dataset in **Basic → Generate**, open **Data**. The quality overview profiles all
-loaded rows before filtering: completeness, missing cells, repeated rows, inferred column types,
-and potential numeric outliers. Expand **Column quality details** for per-column counts, distinct
-values, and numeric ranges. Outliers use the 1.5 × IQR rule with at least four non-missing values;
-these flags indicate values to review, not confirmed errors. No data is modified.
-
-Search across all columns, add multiple filters (combined with AND), or click a column heading to
-cycle ascending, descending, and original order. Filters support text contains, exact equality
-(with category suggestions), inclusive numeric ranges, and missing/present values. Missing values
-sort last in both directions. Hide columns under **Visible columns** using column-name search and pages of 30 choices.
-Use **Show only matches** to focus on matching columns or **Show all** to restore every column. Choose 15–100 rows per
-page. **Reset view** clears search, filters, sorting, and column visibility.
-
-**Export CSV** downloads all matching rows, rather than only the current page, in the current sort
-order with only visible columns. Formula-like text is escaped for safer spreadsheet use. Quality
-checks, filtering, sorting, and export run locally and require no AI API key.
-
-Run the explorer's functional and rendering checks with `npm run test:data-explorer`.
-
-## Synthetic cohort builder
-
-Open **Synth → Cohort builder** to create 1–10,000 fictional rows with up to 30 variables.
-Choose bounded normal, uniform, binary (probability of 1), or weighted categorical distributions;
-set numeric bounds, whole-number values, and missing percentages per column. Normal variables can
-target a correlation with an earlier normal variable. Numeric column comparisons such as
-`diastolic_bp < systolic_bp` are enforced through row rejection before missingness is applied.
-Impossible or overly restrictive recipes fail with an explanation rather than returning partial data.
-
-Generation runs locally without an API key. The optional AI description helper uses your configured
-OpenAI or Gemini key to draft a validated, editable recipe; only the description is sent. It does
-not generate patient rows or implement conditional disease-risk models. Binary prevalence and
-categorical weights are unconditional sampling probabilities, not exact class quotas.
-
-Results include observed distributions, missing counts, complete-pair Pearson correlations, and
-a row preview. Bounds, rounding, and constraints can change target distributions/correlations.
-Missingness is applied independently per column with exactly `round(rows × percent / 100)` empty
-cells. These are illustrative synthetic datasets, not validated clinical simulations.
-
-Download all rows as CSV and the matching versioned JSON recipe; importing the recipe and using
-the same seed reproduces the same data with this generator version. **Explore in Data** and
-**Use in analysis** load the generated dataset directly into the existing explorer and WebR workflow.
-The cohort workspace survives tab navigation for the current page session. Export a recipe before
-refreshing to retain your settings. If you edit a recipe after generation, results and their downloads
-continue to use the last generated recipe, with a visible reminder to regenerate.
-
-Run the sampling, validation, export and rendering checks with `npm run test:cohort`.
 
 ## References
  - [SOCR](https://socr.umich.edu),  [SOCR HTML5 Webapps](https://socr.umich.edu/HTML5/), [SOCR GAIMs](https://socr.umich.edu/GAIM/)

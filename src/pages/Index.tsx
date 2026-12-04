@@ -10,7 +10,6 @@ import AboutTab from '@/components/tabs/AboutTab';
 import SettingsDialog from '@/components/SettingsDialog';
 import OnboardingDialog from '@/components/OnboardingDialog';
 import apiService from '@/lib/apiService';
-import { initialCohortWorkspace } from '@/lib/cohort';
 
 const Index = () => {
   const { toast } = useToast();
@@ -18,7 +17,6 @@ const Index = () => {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [selectedDataset, setSelectedDataset] = useState<string | null>(null);
   const [uploadedData, setUploadedData] = useState<any | null>(null);
-  const [cohortWorkspace, setCohortWorkspace] = useState(initialCohortWorkspace);
   const [settings, setSettings] = useState({
     apiKey: '',
     geminiApiKey: '',  // Adding geminiApiKey property
@@ -82,13 +80,7 @@ const Index = () => {
           />
         );
       case 'synth':
-        return <SynthTab workspace={cohortWorkspace} onChange={setCohortWorkspace}
-          onOpenSettings={handleOpenSettings}
-          onUseDataset={(dataset, destination) => {
-            handleDatasetChange(null, dataset);
-            setCurrentTab(destination);
-            toast({ title: 'Synthetic cohort loaded', description: `${dataset.rows.toLocaleString()} fictional rows ready for ${destination === 'data' ? 'exploration' : 'analysis'}.` });
-          }} />;
+        return <SynthTab />;
       case 'brain-gen':
         return <BrainGenTab />;
       case 'data':

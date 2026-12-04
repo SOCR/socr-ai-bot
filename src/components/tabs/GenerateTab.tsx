@@ -158,8 +158,8 @@ const GenerateTab: React.FC<GenerateTabProps> = ({
     fetchDatasets();
   }, [toast]);
 
-  const handleSubmit = async (inputPrompt: string, source: 'prompt' | 'guided' = 'prompt') => {
-    if (!inputPrompt.trim() || loading) return;
+  const handleSubmit = async (inputPrompt: string) => {
+    if (!inputPrompt.trim()) return;
 
     // Check if user has the appropriate API key for the selected model
     if (selectedModel.startsWith("gpt") && !apiKeyStorage.hasOpenAIApiKey()) {
@@ -180,8 +180,7 @@ const GenerateTab: React.FC<GenerateTabProps> = ({
       return;
     }
 
-    // Guided requests run independently of the example/custom prompt editor.
-    if (source === 'prompt') setPrompt(inputPrompt);
+    setPrompt(inputPrompt);
     setLoading(true);
 
     // Get dataset summary and preview rows from uploadedData if available
@@ -208,23 +207,11 @@ CRITICAL REQUIREMENTS:
 3. Use only valid R variable names and syntax
 4. Include library() calls at the top for any packages needed
 
-READABLE EXECUTION OUTPUT:
-The API response must remain pure R code. Within that code, use cat() to print Markdown headings
-with blank lines around them: "## Overview", "## Results", and "## Checks and limitations".
-In Overview, report the analysis performed, relevant variables, and actual number of rows used,
-including exclusions for missing values. In Results, explicitly print the computed statistics and
-short plain-language interpretations using the actual computed values. Never invent findings.
-For compact tables, if knitr is available, print(knitr::kable(table, format = "pipe", digits = 3));
-otherwise print aligned base R tables. Keep p-values in scientific notation when needed rather
-than rounding small p-values to zero. In Checks and limitations, state relevant assumptions,
-diagnostics and limitations supported by this run. Preserve warnings and uncertainty.
-Avoid dumping entire datasets. Label plots with variables and units when known.
-
 ${isSummaryRequest ? `
 For summary statistics requests:
 1. Use base R functions like summary(), mean(), median(), sd(), etc. for statistics (DO NOT use the psych package)
 2. Format the output as markdown text for better readability
-3. Use printed knitr::kable(..., format = "pipe") tables when available; otherwise print base R tables
+3. Use knitr::kable() for creating tables (install.packages("knitr") if needed)
 4. Include both numerical summaries and textual interpretation
 5. DO NOT generate plots for summary statistics
 6. Example approach:
@@ -380,7 +367,7 @@ Remember: Output pure R code only, no markdown formatting or code blocks.`;
           datasetRows
         };
         setResult(newResult);
-        persistDraft({ prompt: source === 'prompt' ? inputPrompt : prompt, result: newResult });
+        persistDraft({ prompt: inputPrompt, result: newResult });
       } else {
         // Code execution failed, but we'll still show the generated code
         let errorMessage = response.error || 'An error occurred when executing the code';
@@ -396,7 +383,7 @@ Remember: Output pure R code only, no markdown formatting or code blocks.`;
           datasetRows
         };
         setResult(newResult);
-        persistDraft({ prompt: source === 'prompt' ? inputPrompt : prompt, result: newResult });
+        persistDraft({ prompt: inputPrompt, result: newResult });
         toast({
           title: "Execution Error",
           description: errorMessage,
@@ -423,7 +410,7 @@ Remember: Output pure R code only, no markdown formatting or code blocks.`;
         datasetRows
       };
       setResult(errorResult);
-      persistDraft({ prompt: source === 'prompt' ? inputPrompt : prompt, result: errorResult });
+      persistDraft({ prompt: inputPrompt, result: errorResult });
     } finally {
       setLoading(false);
     }
@@ -496,15 +483,12 @@ Remember: Output pure R code only, no markdown formatting or code blocks.`;
         {/* Left sidebar */}
         <div className="md:col-span-1 space-y-4">
           <ControlPanel
-            prompt={prompt}
-            onPromptChange={setPrompt}
             selectedDataset={selectedDataset}
             uploadedData={uploadedData}
             handleDatasetSelect={handleDatasetSelect}
             handleDataUpload={handleDataUpload}
             onOpenSettings={onOpenSettings}
             handleSubmit={handleSubmit}
-            handleGuidedSubmit={prompt => handleSubmit(prompt, 'guided')}
             loading={loading}
             demoPrompts={demoQuestions}
             datasetOptions={datasetOptions}
@@ -525,7 +509,7 @@ Remember: Output pure R code only, no markdown formatting or code blocks.`;
         </div>
 
         {/* Main content area */}
-        <div className="min-w-0 md:col-span-2 space-y-4">
+        <div className="md:col-span-2 space-y-4">
           {!result ? (
             <BasicTabHeader />
           ) : (

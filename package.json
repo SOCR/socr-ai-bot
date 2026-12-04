@@ -8,9 +8,6 @@
     "build": "vite build",
     "build:dev": "vite build --mode development",
     "lint": "eslint .",
-    "test:data-explorer": "node --test tests/dataExplorer.test.mjs",
-    "test:cohort": "node --test tests/cohort.test.mjs",
-    "test:analysis-output": "node --test tests/analysisOutput.test.mjs",
     "preview": "vite preview"
   },
   "dependencies": {
