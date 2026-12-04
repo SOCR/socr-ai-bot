@@ -27,7 +27,7 @@ const OnboardingDialog: React.FC<OnboardingDialogProps> = ({ open, onOpenChange,
               <p className="font-medium text-green-800 dark:text-green-200">Works with no key</p>
               <p className="text-sm text-green-700 dark:text-green-300">
                 Uploading data, browsing datasets, running R code (via WebR, entirely in your browser), and
-                exploring the Data and Report tabs all work out of the box.
+                exploring the Data and Report tabs, and generating synthetic cohorts all work out of the box.
               </p>
             </div>
           </div>
