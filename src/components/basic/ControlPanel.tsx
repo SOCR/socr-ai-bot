@@ -1,10 +1,11 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useId, useState } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { ExternalLink } from 'lucide-react';
 import PromptInput from '../PromptInput';
 import DataUpload from '../DataUpload';
 import DatasetSelector from '../DatasetSelector';
+import GuidedAnalysisStarter from './GuidedAnalysisStarter';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { apiKeyStorage } from '@/lib/utils';
 import { formatCost, getSessionTotalCost, getSessionTotalTokens, subscribeUsage } from '@/lib/usageTracking';
@@ -16,6 +17,7 @@ interface ControlPanelProps {
   handleDataUpload: (data: any) => void;
   onOpenSettings: () => void;
   handleSubmit: (prompt: string) => Promise<void>;
+  handleGuidedSubmit: (prompt: string) => Promise<void>;
   loading: boolean;
   demoPrompts: { value: string; label: string }[];
   datasetOptions: { value: string; label: string }[];
@@ -24,6 +26,8 @@ interface ControlPanelProps {
   onModelChange?: (value: string) => void;
   modelOptions?: { value: string; label: string }[];
   lastRequestCost?: { tokens: number; costUsd: number } | null;
+  prompt: string;
+  onPromptChange: (prompt: string) => void;
 }
 
 const ControlPanel: React.FC<ControlPanelProps> = ({
@@ -33,6 +37,7 @@ const ControlPanel: React.FC<ControlPanelProps> = ({
   handleDataUpload,
   onOpenSettings,
   handleSubmit,
+  handleGuidedSubmit,
   loading,
   demoPrompts,
   datasetOptions,
@@ -40,8 +45,11 @@ const ControlPanel: React.FC<ControlPanelProps> = ({
   selectedModel = 'gpt-4o-mini',
   onModelChange,
   modelOptions = [],
-  lastRequestCost = null
+  lastRequestCost = null,
+  prompt,
+  onPromptChange
 }) => {
+  const promptSectionId = useId();
   const hasDataLoaded = selectedDataset || uploadedData;
   const [sessionTotal, setSessionTotal] = useState({ tokens: getSessionTotalTokens(), costUsd: getSessionTotalCost() });
 
@@ -102,15 +110,27 @@ const ControlPanel: React.FC<ControlPanelProps> = ({
             </div>
           )}
           
+          <GuidedAnalysisStarter
+            rows={uploadedData?.data}
+            disabled={loading}
+            onSubmit={handleGuidedSubmit}
+          />
+
+          <section aria-labelledby={promptSectionId} className="space-y-3 rounded-md border p-4">
+            <h3 id={promptSectionId} className="font-semibold">Example or custom prompt</h3>
+            <p className="text-sm text-muted-foreground">Select an example or write your own request, then submit this prompt.</p>
           <PromptInput
+            value={prompt}
+            onChange={onPromptChange}
             placeholder="Ask a question about your data or request a specific analysis..."
             demoPrompts={demoPrompts}
             onSubmit={handleSubmit}
-            buttonText="Submit"
+            buttonText="Submit prompt"
             isLoading={loading}
             rows={6}
             selectLabel="Select example prompt"
           />
+          </section>
           
           <div className="flex justify-between mt-4">
             <Button variant="outline" onClick={onOpenSettings} className="dark:bg-gray-700 dark:text-gray-200 dark:border-gray-600">
